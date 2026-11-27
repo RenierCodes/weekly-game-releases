@@ -28,3 +28,9 @@ if [[ -z "$TEST_TITLE" ]]; then
 fi
 
 echo "Success! Connected to RAWG API (Sample game: ${TEST_TITLE})"
+
+# 3. Calculate rolling 7-day release window (macOS BSD date with GNU/Linux fallback)
+START_DATE=$(date +%Y-%m-%d)
+END_DATE=$(date -v+7d +%Y-%m-%d 2>/dev/null || date -d "+7 days" +%Y-%m-%d)
+
+echo "Checking releases from ${START_DATE} to ${END_DATE}..."
