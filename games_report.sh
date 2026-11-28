@@ -34,3 +34,14 @@ START_DATE=$(date +%Y-%m-%d)
 END_DATE=$(date -v+7d +%Y-%m-%d 2>/dev/null || date -d "+7 days" +%Y-%m-%d)
 
 echo "Checking releases from ${START_DATE} to ${END_DATE}..."
+
+# 4. Query RAWG API for upcoming releases on Xbox Series X|S and Nintendo Switch
+PLATFORMS="186,7"
+API_URL="https://api.rawg.io/api/games?key=${RAWG_API_KEY}&dates=${START_DATE},${END_DATE}&platforms=${PLATFORMS}&ordering=released"
+
+echo "Fetching upcoming games..."
+RAW_RESPONSE=$(curl -s "$API_URL")
+
+# Temporary verification: confirm matching releases are returned
+GAME_COUNT=$(echo "$RAW_RESPONSE" | jq -r '.count // 0')
+echo "Found ${GAME_COUNT} scheduled release(s) for this week."
