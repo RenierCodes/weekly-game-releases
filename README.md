@@ -1,4 +1,4 @@
- Weekly Video Game Release Tracker
+# Weekly Video Game Release Tracker
 
 An automated Unix command-line tool built for CS 193 that queries the RAWG Video Games Database API to generate weekly release reports for Xbox Series X/S and Nintendo platforms.
 
@@ -45,3 +45,24 @@ Features planned for subsequent iterations (V2.0+) include:
 
 ---
 
+## 5. Setup & Execution
+
+### Prerequisites
+- Bash (v4.0+)
+- `curl`
+- `jq` (`brew install jq` on macOS or `sudo apt install jq` on Linux)
+
+### Running the Script
+```bash
+# 1. Clone the repository
+git clone https://github.com/RenierCodes/weekly-game-releases.git
+cd weekly-game-releases
+
+# 2. Configure your API key
+cp config.env.example config.env
+# Add your RAWG API key to config.env
+
+# 3. Make the script executable and run it
+chmod +x games_report.sh
+./games_report.sh
+```
