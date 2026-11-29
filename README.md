@@ -99,4 +99,4 @@ Report saved to /Users/reniervaldesjr/weekly-game-releases/upcoming_releases.txt
 
 ## Demo
 
-- [CS 19300 Video Walkthrough](placeholder video link) *(Link to be updated upon final upload)*
+- [CS 19300 Video Walkthrough](https://youtu.be/BAep-aofrEI)
