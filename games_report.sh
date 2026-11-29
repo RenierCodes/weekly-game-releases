@@ -50,6 +50,20 @@ if ! printf '%s' "$RAW_RESPONSE" | jq -e . >/dev/null 2>&1; then
     exit 1
 fi
 
-# Temporary test for http and valid json
+# API connection check
 GAME_COUNT=$(printf '%s' "$RAW_RESPONSE" | jq -r '.count // 0')
 echo "Success (HTTP 200, valid JSON): Found ${GAME_COUNT} scheduled release(s)."
+
+# 5. Parse JSON payload into a pipe-delimited stream (Title|Release Date|Platforms)
+PARSED_GAMES=$(printf '%s' "$RAW_RESPONSE" | jq -r '
+  .results[] |
+  [
+    .name,
+    (.released // "TBA"),
+    ([.platforms[]?.platform | select(.id == 186 or .id == 7) | .name] | join(", "))
+  ] | join("|")
+')
+
+# Temporary test: print raw pipe-delimited rows
+echo "--- Parsed Pipe-Delimited Output ---"
+printf '%s\n' "$PARSED_GAMES"
