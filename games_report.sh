@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Resolve the directory where this script lives so it can find config.env from anywhere
+# Resolve the directory where this script lives so it can find config.env and write reports from anywhere
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CONFIG_FILE="${SCRIPT_DIR}/config.env"
+OUTPUT_FILE="${SCRIPT_DIR}/upcoming_releases.txt"
 
 # 1. Verify config.env exists and load the API key
 if [[ ! -f "$CONFIG_FILE" ]]; then
@@ -64,6 +65,27 @@ PARSED_GAMES=$(printf '%s' "$RAW_RESPONSE" | jq -r '
   ] | join("|")
 ')
 
-# Temporary test: print raw pipe-delimited rows
-echo "--- Parsed Pipe-Delimited Output ---"
-printf '%s\n' "$PARSED_GAMES"
+
+# 6. Check if any releases were found; format table and write report to stdout & file
+REPORT_HEADER="=== Weekly Video Game Releases (${START_DATE} to ${END_DATE}) ==="
+
+if [[ -z "$PARSED_GAMES" ]]; then
+    {
+        echo "$REPORT_HEADER"
+        echo "No scheduled releases found for Xbox Series X|S or Nintendo Switch in this window."
+    } | tee "$OUTPUT_FILE"
+    echo ""
+    echo "Report saved to ${OUTPUT_FILE}"
+    exit 0
+fi
+
+TABLE_DATA=$(printf "GAME TITLE|RELEASE DATE|PLATFORMS\n----------|------------|---------\n%s\n" "$PARSED_GAMES" | column -t -s '|')
+
+{
+    echo "$REPORT_HEADER"
+    echo ""
+    echo "$TABLE_DATA"
+} | tee "$OUTPUT_FILE"
+
+echo ""
+echo "Report saved to ${OUTPUT_FILE}"
