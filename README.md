@@ -38,7 +38,7 @@ The Minimum Viable Product (MVP) covers the essential end-to-end data pipeline:
 ## 4. Future Plans (Post-MVP / "Schedule" Quadrant)
 
 Features planned for subsequent iterations (V2.0+) include:
-- **Automated Scheduling:** Setting up a weekly `cron` job to execute the script every Monday morning unattended.
+- [IMPLEMENTED] **Automated Scheduling:** Setting up a weekly `cron` job to execute the script every Monday morning unattended.
 - **Desktop Notifications:** Triggering system popups (using `osascript` on macOS or `notify-send` on Linux) to notify when a new report is generated.
 - **Dynamic Platform Flags:** Adding CLI arguments (e.g., `-p xbox`, `-p nintendo`, `-p all`) so users can filter consoles at runtime.
 - **Extended Metadata:** Expanding parsed fields to display genres, Metacritic scores, and developer studios.
@@ -65,4 +65,7 @@ cp config.env.example config.env
 # 3. Make the script executable and run it
 chmod +x games_report.sh
 ./games_report.sh
+
+# 4. (Optional) Enable automated weekly runs every Monday at 9:00 AM
+./games_report.sh --install-cron
 ```

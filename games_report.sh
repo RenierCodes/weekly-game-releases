@@ -1,10 +1,40 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+# Ensure Homebrew paths (Apple Silicon & Intel) are available during unattended cron runs
+export PATH="/opt/homebrew/bin:/usr/local/bin:${PATH}"
+
 # Resolve the directory where this script lives so it can find config.env and write reports from anywhere
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT_PATH="${SCRIPT_DIR}/$(basename "${BASH_SOURCE[0]}")"
 CONFIG_FILE="${SCRIPT_DIR}/config.env"
 OUTPUT_FILE="${SCRIPT_DIR}/upcoming_releases.txt"
+CRON_LOG="${SCRIPT_DIR}/cron.log"
+
+# Optional CLI flags to install or remove the weekly Monday 9:00 AM cron job
+CRON_SCHEDULE="0 9 * * 1"
+CRON_CMD="${CRON_SCHEDULE} \"${SCRIPT_PATH}\" >> \"${CRON_LOG}\" 2>&1"
+
+if [[ "${1:-}" == "--install-cron" ]]; then
+    EXISTING_CRON=$(crontab -l 2>/dev/null || true)
+    if printf '%s\n' "$EXISTING_CRON" | grep -Fq "$SCRIPT_PATH"; then
+        echo "Weekly cron job is already installed:"
+        printf '%s\n' "$EXISTING_CRON" | grep -F "$SCRIPT_PATH"
+        exit 0
+    fi
+    {
+        printf '%s\n' "$EXISTING_CRON"
+        echo "$CRON_CMD"
+    } | sed '/^$/d' | crontab -
+    echo "Installed weekly cron job (runs Mondays at 9:00 AM):"
+    echo "  $CRON_CMD"
+    exit 0
+elif [[ "${1:-}" == "--remove-cron" ]]; then
+    EXISTING_CRON=$(crontab -l 2>/dev/null || true)
+    printf '%s\n' "$EXISTING_CRON" | grep -Fv "$SCRIPT_PATH" | crontab -
+    echo "Removed weekly cron job for ${SCRIPT_PATH}."
+    exit 0
+fi
 
 # 1. Verify config.env exists and load the API key
 if [[ ! -f "$CONFIG_FILE" ]]; then

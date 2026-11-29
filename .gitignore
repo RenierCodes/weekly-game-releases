@@ -1,8 +1,6 @@
-config .env
+config.env
 .env
 upcoming_releases.txt
 *.log
 .DS_Store
 Thumbs.db
-
-config.env
