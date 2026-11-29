@@ -10,7 +10,7 @@ Keeping track of upcoming video game releases across multiple consoles typically
 
 When executed, `games_report.sh` validates the local environment and loads the user's `RAWG_API_KEY` from `config.env`. It dynamically calculates a rolling 7-day window (`START_DATE` to `END_DATE`) and sends an authenticated HTTPS `GET` request via `curl` to the RAWG API filtered by date range and console platform IDs (`186` for Xbox Series S/X, `7` for Nintendo Switch). After verifying an `HTTP 200` status and valid JSON structure, `jq` extracts each game's title, release date, and filtered platform tags into a pipe-delimited stream. Finally, `column` aligns the rows into a formatted table and `tee` writes the report simultaneously to standard output and `upcoming_releases.txt`.
 
-![System Architecture Diagram](docs/"project flowchart.drawio.png")
+![System Architecture Diagram](docs/project%20flowchart.drawio.png)
 
 ## Tech Stack
 
